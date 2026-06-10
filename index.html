@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GroMo · MoEngage Campaign Performance</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gridjs@5.0.2/dist/theme/mermaid.min.css" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gridjs@5.0.2/dist/gridjs.umd.js" crossorigin="anonymous"></script>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f6f7fb; color: #1a1f36; font-size: 13px; line-height: 1.45; }
+  .wrap { padding: 18px 22px 60px; max-width: 1600px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 2px; font-weight: 700; letter-spacing: -0.2px; }
+  h2 { font-size: 14px; margin: 24px 0 10px; font-weight: 600; }
+  .sub { color: #6b7393; font-size: 12px; margin-bottom: 16px; }
+  .sub b { color: #1a1f36; font-weight: 600; }
+  .stamp { display: inline-block; padding: 2px 8px; background: #eef0ff; color: #4338ca; border-radius: 999px; font-size: 11px; font-weight: 600; margin-left: 8px; }
+  .filters { background: #fff; border: 1px solid #e5e8f0; border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(16,24,40,0.04); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; color: #6b7393; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+  .field input[type="search"] { border: 1px solid #d7dbe7; border-radius: 6px; padding: 6px 8px; font-size: 13px; min-width: 240px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid #d7dbe7; background: #fff; color: #4b5274; padding: 5px 11px; border-radius: 999px; font-size: 12px; cursor: pointer; user-select: none; transition: all 0.12s ease; font-weight: 500; }
+  .chip:hover { border-color: #8a91ad; }
+  .chip.active { background: #1a1f36; color: #fff; border-color: #1a1f36; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .kpi { background: #fff; border: 1px solid #e5e8f0; border-radius: 10px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(16,24,40,0.04); }
+  .kpi .lab { font-size: 11px; color: #6b7393; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 500; }
+  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; letter-spacing: -0.4px; }
+  .kpi .sub2 { font-size: 11px; color: #6b7393; margin-top: 2px; }
+  .kpi.accent { border-left: 3px solid #4f46e5; }
+  .kpi.good { border-left: 3px solid #10b981; }
+  .kpi.warn { border-left: 3px solid #f59e0b; }
+  .card { background: #fff; border: 1px solid #e5e8f0; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(16,24,40,0.04); }
+  .row2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 1024px) { .row2 { grid-template-columns: 1fr; } }
+  .row2 .card { min-height: 280px; }
+  canvas { max-width: 100%; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.2px; }
+  .pill-push { background: #eef0ff; color: #4338ca; }
+  .pill-email { background: #fef3c7; color: #92400e; }
+  .pill-sms { background: #dcfce7; color: #166534; }
+  .pill-rcs { background: #fce7f3; color: #9d174d; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; background: #f0f2f8; color: #4b5274; font-weight: 500; }
+  .mtr-good { color: #047857; font-weight: 600; }
+  .mtr-mid { color: #78350f; font-weight: 600; }
+  .mtr-bad { color: #b91c1c; font-weight: 600; }
+  .gridjs-wrapper { box-shadow: none !important; border-radius: 8px !important; }
+  .gridjs-table { font-size: 12.5px !important; }
+  .gridjs-th { background: #f6f7fb !important; color: #4b5274 !important; font-weight: 600 !important; font-size: 11px !important; text-transform: uppercase; letter-spacing: 0.3px; }
+  .gridjs-td { padding: 9px 10px !important; vertical-align: middle; }
+  .gridjs-tr:hover { background: #f9fafc !important; }
+  .name-cell { display: flex; flex-direction: column; gap: 2px; }
+  .name-cell .nm { font-weight: 600; color: #1a1f36; }
+  .name-cell .meta { font-size: 11px; color: #6b7393; }
+  details.note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; margin-top: 18px; font-size: 12.5px; color: #78350f; }
+  details.note summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MoEngage Campaign Performance · GroMo<span class="stamp" id="stamp">snapshot</span></h1>
+  <div class="sub" id="subtitle">Push, Email, SMS &amp; RCS campaigns from MoEngage. Window: <b>2026-04-11 → 2026-06-10</b>. To refresh this file with the latest numbers, ask Claude to &ldquo;refresh the web view.&rdquo;</div>
+
+  <div class="filters">
+    <div class="field">
+      <label>Channel</label>
+      <div class="chips" id="channelChips">
+        <span class="chip active" data-channel="ALL">All</span>
+        <span class="chip" data-channel="PUSH">Push</span>
+        <span class="chip" data-channel="EMAIL">Email</span>
+        <span class="chip" data-channel="SMS">SMS</span>
+        <span class="chip" data-channel="RCS">RCS</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Content type</label>
+      <div class="chips" id="ctChips">
+        <span class="chip active" data-ct="ALL">All</span>
+        <span class="chip" data-ct="Image Push">Image Push</span>
+        <span class="chip" data-ct="Text Push">Text Push</span>
+        <span class="chip" data-ct="Timer Push">Timer Push</span>
+        <span class="chip" data-ct="Stylized Push">Stylized</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Search campaign</label>
+      <input type="search" id="searchBox" placeholder="Name, creator, content, vendor…" />
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis">
+    <div class="kpi accent"><div class="lab">Campaigns</div><div class="val" id="kCount">—</div><div class="sub2" id="kCountSub">in window</div></div>
+    <div class="kpi"><div class="lab">Attempted</div><div class="val" id="kAttempted">—</div><div class="sub2">Targeted users</div></div>
+    <div class="kpi"><div class="lab">Sent</div><div class="val" id="kSent">—</div><div class="sub2" id="kSentSub">Avg sent rate</div></div>
+    <div class="kpi good"><div class="lab">Delivered / Impr.</div><div class="val" id="kDel">—</div><div class="sub2" id="kDelSub">Avg delivery rate</div></div>
+    <div class="kpi"><div class="lab">Clicks</div><div class="val" id="kClicks">—</div><div class="sub2" id="kClicksSub">Avg CTR</div></div>
+    <div class="kpi warn"><div class="lab">Failed</div><div class="val" id="kFailed">—</div><div class="sub2" id="kFailedSub">Failure rate</div></div>
+  </div>
+
+  <h2>All campaigns</h2>
+  <div class="card" style="padding: 8px;"><div id="tableHost"></div></div>
+
+  <details class="note">
+    <summary>About this file &amp; data sources</summary>
+    <p><b>Push, Email, SMS</b> data pulled live from MoEngage MCP. <b>RCS</b> shows up as SMS with the <code>is_rcs</code> flag (vendor visible in the Vendor column — Sinch, Karix, etc.). MoEngage stats endpoint limits each query to 30 days; this snapshot covers <b>2026-05-12 → 2026-06-10</b>, which captures the full performance of recent sends in the window (latest send was 2026-06-10).</p>
+    <p><b>WhatsApp campaigns</b> are not exposed by MoEngage&rsquo;s current MCP endpoints. Drop a CSV named <code>whatsapp_campaigns.csv</code> with columns <em>campaign_name, sent_time, attempted, sent, delivered, read, clicks, content_type, vendor</em> into your project folder and ask Claude to merge it in.</p>
+    <p><b>Live updates:</b> open the &ldquo;gromo-moengage-campaigns&rdquo; artifact in the Cowork sidebar for a version that refreshes from MoEngage on every reload. This standalone file is a snapshot for offline viewing.</p>
+  </details>
+</div>
+
+<script>
+// ============================================================
+// Inline data — snapshot as of 2026-06-10, window 2026-04-11 to 2026-06-10
+// Stats fetched with window 2026-05-12 to 2026-06-10 (30-day API cap)
+// Row shape: [id, name, channel, contentType, vendor, creator, sentTime, status,
+//             attempted, sent, failed, delivered, read, clicks, ctr,
+//             deliveryRate, readRate, sentRate, failureRate]
+// For PUSH: "delivered" column holds impression count (MoEngage doesn't track push delivered separately).
+// ============================================================
+const ROWS = [
+["6a27af12337a34d9e58c7282", "Refer_10062026_3pm", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-10 09:30", "Scheduled", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["6a2705be020631c077ffc884", "Refer_09062026_3pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-09 09:30", "Sent", 184544, 192308, 0, 61169, 0, 1133, 1.85, 31.81, 0.0, 104.21, 0.0],
+["6a26bf66be0ef77bbb55dd7b", "Refer_8062026_7pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-08 13:30", "Sent", 184706, 184439, 267, 69091, 0, 1073, 1.55, 37.46, 0.0, 99.86, 0.14],
+["6a26af47be0ef77bbb55d449", "Ai_training_push_8june", "PUSH", "Text Push", "MoEngage", "arvind.kumar@gromo.in", "2026-06-08 12:02", "Sent", 3774, 3727, 47, 2714, 0, 71, 2.62, 72.82, 0.0, 98.75, 1.25],
+["6a2024df17df2c95b25eed4b", "Refer_7062026_3pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-07 09:31", "Sent", 185235, 195289, 0, 73536, 0, 951, 1.29, 37.65, 0.0, 105.43, 0.0],
+["6a2023057600b62a65bb8d0c", "Refer_6062026_3pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-06 09:30", "Sent", 185443, 185052, 391, 77040, 0, 809, 1.05, 41.63, 0.0, 99.79, 0.21],
+["6a2021ad6a4ea7cac6ee0756", "Refer_5062026_3pm", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-05 09:31", "Sent", 185653, 185253, 400, 81782, 0, 936, 1.14, 44.15, 0.0, 99.78, 0.22],
+["6a210b85626bfdeab133f471", "whatsapp_selling_yt_4062026_7pm", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-04 13:31", "Sent", 185657, 185464, 193, 87973, 0, 722, 0.82, 47.43, 0.0, 99.9, 0.1],
+["6a20142b70e1914bf1e3b4a7", "Refer_4062026_1pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-04 07:31", "Sent", 185819, 185676, 143, 88540, 0, 868, 0.98, 47.69, 0.0, 99.92, 0.08],
+["6a21035a9e8509440bc4e44d", "Payout_yt_4062026_10am", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-04 04:47", "Sent", 185924, 196845, 0, 89170, 0, 840, 0.94, 45.3, 0.0, 105.87, 0.0],
+["6a201246d6bf1d08b88f252d", "Refer_3062026_5pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-03 11:38", "Sent", 186315, 186827, 0, 90692, 0, 1401, 1.54, 48.54, 0.0, 100.27, 0.0],
+["6a1ea2f5cb52c49b446e6642", "Refer_2062026_4pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-02 10:30", "Sent", 186749, 186382, 367, 94372, 0, 1237, 1.31, 50.63, 0.0, 99.8, 0.2],
+["6a1d599a08243e225ec73c35", "CC_yt_1june_4pm", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-06-01 10:31", "Sent", 187098, 186743, 355, 99436, 0, 1290, 1.3, 53.25, 0.0, 99.81, 0.19],
+["6a196f5ccb42757e78aa35a9", "PN_GPL_reg_31052026_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-31 14:31", "Sent", 19239, 19223, 16, 9980, 0, 161, 1.61, 51.92, 0.0, 99.92, 0.08],
+["6a196dd0cb42757e78aa3491", "PN_GPL_reg_31052026_4pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-31 10:31", "Sent", 19227, 19222, 5, 10227, 0, 85, 0.83, 53.2, 0.0, 99.97, 0.03],
+["6a196d9cef89d038ec4a2fbd", "PN_GPL_reg_31052026_8am", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-31 02:31", "Sent", 19250, 19238, 12, 10744, 0, 182, 1.69, 55.85, 0.0, 99.94, 0.06],
+["6a1969a9bc809aacbb074bd8", "PN_GPL_reg_30052026_4pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-30 10:30", "Sent", 19251, 19244, 7, 11475, 0, 196, 1.71, 59.63, 0.0, 99.96, 0.04],
+["6a1968689843d9969e19bdc4", "PN_GPL_reg_30052026_12pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-30 06:30", "Sent", 19278, 19268, 10, 11723, 0, 214, 1.83, 60.84, 0.0, 99.95, 0.05],
+["6a1441d497e832f23fdb5ede", "PN_GPL_Not_Registered_29052026_6:30PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-29 13:00", "Sent", 168528, 168427, 101, 108922, 0, 468, 0.43, 64.67, 0.0, 99.94, 0.06],
+["6a14415bb8060da969dbc8a8", "PN_GPL_Not_Registered_29052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-29 10:30", "Sent", 168495, 168461, 34, 110208, 0, 333, 0.3, 65.42, 0.0, 99.98, 0.02],
+["6a143fd98e2c3bf91378a149", "GPL_reg_29052026_4pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-29 10:30", "Sent", 168532, 168481, 51, 110237, 0, 266, 0.24, 65.43, 0.0, 99.97, 0.03],
+["6a14412d8d2d59cb988dc513", "PN_GPL_Not_Registered_29052026_12PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-29 06:30", "Sent", 168555, 168494, 61, 112093, 0, 832, 0.74, 66.53, 0.0, 99.96, 0.04],
+["6a14402f8354a79668fe58fe", "PN_GPL_reg_29052026_12pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-29 06:30", "Sent", 19203, 19198, 5, 12866, 0, 140, 1.09, 67.02, 0.0, 99.97, 0.03],
+["6a1433859227324b7293638a", "PN_GPL_Not_Registered_28052026_6:30PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-28 13:00", "Sent", 168874, 169211, 0, 118051, 0, 446, 0.38, 69.77, 0.0, 100.2, 0.0],
+["6a1433cbb8060da969dbc03d", "PN_GPL_Not_Registered_28052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-28 10:30", "Sent", 168877, 168833, 44, 119099, 0, 199, 0.17, 70.54, 0.0, 99.97, 0.03],
+["6a1432138e2c3bf9137899cb", "GPL_reg_28052026_4pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-28 10:30", "Sent", 168869, 168841, 28, 118176, 0, 410, 0.35, 69.99, 0.0, 99.98, 0.02],
+["6a1432f980184099a9cf6c00", "PN_GPL_Not_Registered_28052026_12PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-28 06:30", "Sent", 169200, 169001, 199, 120604, 0, 826, 0.68, 71.36, 0.0, 99.88, 0.12],
+["6a14312b8e2c3bf91378991b", "PN_GPL_reg_28052026_12pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-28 06:30", "Sent", 19236, 19211, 25, 14511, 0, 172, 1.19, 75.53, 0.0, 99.87, 0.13],
+["6a142fc68354a79668fe4f1e", "PN_GPL_Not_Registered_27052026_6:30PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-27 13:00", "Sent", 169475, 169422, 53, 123810, 0, 536, 0.43, 73.08, 0.0, 99.97, 0.03],
+["6a168f8a51402ad231f511d7", "GPL_webinar_27may_5pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-27 11:30", "Sent", 188637, 191775, 0, 139716, 0, 665, 0.48, 72.85, 0.0, 101.66, 0.0],
+["6a168caf51402ad231f51090", "GPL_webinar_27may_4:50pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-27 11:20", "Sent", 188690, 188640, 50, 139887, 0, 521, 0.37, 74.16, 0.0, 99.97, 0.03],
+["6a168b0b51402ad231f50fbb", "GPL_webinar_27may_4pm", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-27 10:30", "Sent", 188669, 188642, 27, 140046, 0, 550, 0.39, 74.24, 0.0, 99.99, 0.01],
+["6a142eb38d2d59cb988dbb86", "PN_GPL_Not_Registered_27052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-27 10:30", "Sent", 169562, 177173, 0, 124937, 0, 125, 0.1, 70.52, 0.0, 104.49, 0.0],
+["6a142cd98d2d59cb988dba3f", "GPL_reg_27052026_4pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-27 10:30", "Sent", 169550, 169501, 49, 124638, 0, 254, 0.2, 73.53, 0.0, 99.97, 0.03],
+["6a168a2e96fc93f5252817d2", "GPL_webinar_27may_3pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-27 09:30", "Sent", 188732, 188708, 24, 140846, 0, 1061, 0.75, 74.64, 0.0, 99.99, 0.01],
+["6a1688d478bf10da70ae2081", "GPL_webinar_27may_1:30pm", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-27 08:01", "Sent", 188964, 204387, 0, 140627, 0, 1538, 1.09, 68.8, 0.0, 108.16, 0.0],
+["6a16869a78bf10da70ae1ef6", "GPL_webinar_27may_12pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-27 06:30", "Sent", 188922, 188888, 34, 141333, 0, 873, 0.62, 74.82, 0.0, 99.98, 0.02],
+["6a142e8f719e434e5a8a1043", "PN_GPL_Not_Registered_27052026_12PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-27 06:30", "Sent", 169831, 169749, 82, 126130, 0, 413, 0.33, 74.3, 0.0, 99.95, 0.05],
+["6a142c688354a79668fe4d07", "PN_GPL_reg_27052026_12pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-27 06:30", "Sent", 19225, 19223, 2, 15619, 0, 251, 1.61, 81.25, 0.0, 99.99, 0.01],
+["6a156afa4d868ceb5d82dfea", "GPL_webinar_26may_10pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 16:30", "Sent", 189522, 189356, 166, 141971, 0, 1035, 0.73, 74.98, 0.0, 99.91, 0.09],
+["6a1425a8dead7b6be901c400", "PN_GPL_Not_Registered_26052026_6:30PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 13:01", "Sent", 170316, 178803, 0, 126529, 0, 438, 0.35, 70.76, 0.0, 104.98, 0.0],
+["6a15958b13365a203beff1e3", "Seg1 - Comeback Pool_26MAY", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 12:43", "Sent", 98, 98, 0, 80, 0, 4, 5.0, 81.63, 0.0, 100.0, 0.0],
+["6a1595838f495d5674266fc2", "Seg2 - Stuck Pipeline_26MAY", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 12:43", "Sent", 907, 907, 0, 718, 0, 18, 2.51, 79.16, 0.0, 100.0, 0.0],
+["6a15957ba97e1a0f1f63f65b", "Seg3 - Dormant Base_26MAY", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 12:43", "Sent", 10, 10, 0, 10, 0, 0, 0.0, 100.0, 0.0, 100.0, 0.0],
+["6a159573dc59148b48172b46", "Seg4 - Active Upsellers_26MAY", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 12:43", "Sent", 12, 12, 0, 12, 0, 1, 8.33, 100.0, 0.0, 100.0, 0.0],
+["6a159568a71424bc5ab5d94d", "Not in May Campaign_26MAY", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 12:43", "Sent", 154, 154, 0, 125, 0, 9, 7.2, 81.17, 0.0, 100.0, 0.0],
+["6a1555516eccae9b7a17b969", "GPL_webinar_26may_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 12:30", "Sent", 189537, 189474, 63, 142074, 0, 620, 0.44, 74.98, 0.0, 99.97, 0.03],
+["6a1554d9fdb61ed31538f7cc", "GPL_webinar_26may_5pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 11:30", "Sent", 189566, 189498, 68, 141840, 0, 617, 0.43, 74.85, 0.0, 99.96, 0.04],
+["6a14260a8d2d59cb988db3f8", "PN_GPL_Not_Registered_26052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 10:31", "Sent", 170421, 170397, 24, 126719, 0, 282, 0.22, 74.37, 0.0, 99.99, 0.01],
+["6a1424ce80184099a9cf60f0", "GPL_reg_26052026_4pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 10:31", "Sent", 170468, 170407, 61, 125028, 0, 305, 0.24, 73.37, 0.0, 99.96, 0.04],
+["6a1551f794f443723e2fa4bf", "GPL_webinar_26may_1:30pm", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 08:01", "Sent", 189713, 189649, 64, 145504, 0, 668, 0.46, 76.72, 0.0, 99.97, 0.03],
+["6a14294b9227324b72935c8d", "PN_GPL_Not_Registered_26052026_12PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 06:30", "Sent", 170731, 170510, 221, 127875, 0, 1078, 0.84, 75.0, 0.0, 99.87, 0.13],
+["6a1421f3a7134bf4eee27046", "PN_GPL_reg_26052026_12pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-26 06:30", "Sent", 19211, 19192, 19, 15818, 0, 270, 1.71, 82.42, 0.0, 99.9, 0.1],
+["6a1447bda7134bf4eee28d0c", "GPL_webinar_25may_10pm", "PUSH", "Text Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-25 16:30", "Sent", 190034, 189933, 101, 144388, 0, 962, 0.67, 76.02, 0.0, 99.95, 0.05],
+["6a14472d719e434e5a8a2197", "GPL_webinar_25may_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-25 14:30", "Sent", 190074, 192392, 0, 141937, 0, 619, 0.44, 73.77, 0.0, 101.22, 0.0],
+["6a0c41724fdafe0159220f39", "PN_GPL_reg_25052026_8pm", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-25 14:30", "Stopped", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["6a13fbfe0bf5f0b90408b0e5", "PN_GPL_Not_Registered_25052026_6:30PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-25 13:00", "Sent", 169051, 171006, 0, 126486, 0, 124, 0.1, 73.97, 0.0, 101.16, 0.0],
+["6a13f9c92479877df47f8992", "GPL_reg_25052026_6:30pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-25 13:00", "Sent", 170999, 170978, 21, 124958, 0, 556, 0.44, 73.08, 0.0, 99.99, 0.01],
+["6a13f6b4a3550f06e748db4b", "PN_GPL_Not_Registered_25052026_4PM", "PUSH", "Text Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-25 10:30", "Sent", 171156, 177215, 0, 127285, 0, 465, 0.37, 71.83, 0.0, 103.54, 0.0],
+["6a0c414b7c9a092f85eab8a9", "PN_GPL_Not_Registered_25052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-25 10:30", "Stopped", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["6a13f64cb5c8f63023616395", "PN_GPL_Not_Registered_25052026_1PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-25 07:30", "Sent", 171306, 171217, 89, 126720, 0, 539, 0.43, 74.01, 0.0, 99.95, 0.05],
+["6a13f4012479877df47f823a", "PN_GPL_reg_25052026_1pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-25 07:30", "Sent", 19134, 19123, 11, 15520, 0, 334, 2.15, 81.16, 0.0, 99.94, 0.06],
+["6a0c3f824bf72c168ca26513", "PN_GPL_reg_24052026_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-24 14:30", "Sent", 19059, 19051, 8, 15518, 0, 406, 2.62, 81.46, 0.0, 99.96, 0.04],
+["6a0c3c8ec09775e3ab73a804", "PN_GPL_Not_Registered_24052026_8PM", "PUSH", "Text Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-24 14:30", "Sent", 171815, 171748, 67, 128392, 0, 883, 0.69, 74.76, 0.0, 99.96, 0.04],
+["6a0c3ea1979b12a5304834f6", "PN_Timer_GPL_Registered_MIvsRR+KKRvsDC__24052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-24 13:01", "Sent", 19035, 19020, 15, 14820, 0, 186, 1.26, 77.92, 0.0, 99.92, 0.08],
+["6a0c3e8fe5675fd3034b6e71", "PN_Timer_GPL_NotRegistered_MIvsRR+KKRvsDC__24052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-24 13:01", "Sent", 172130, 172071, 59, 120946, 0, 623, 0.52, 70.29, 0.0, 99.97, 0.03],
+["6a0c3c21bb552b45911a2b3a", "PN_GPL_Not_Registered_24052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-24 10:30", "Sent", 172371, 174187, 0, 127357, 0, 622, 0.49, 73.12, 0.0, 101.05, 0.0],
+["6a0c3bb74fdafe0159220a38", "PN_GPL_reg_23052026_8pm", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-23 14:31", "Sent", 19032, 19022, 10, 15666, 0, 389, 2.48, 82.36, 0.0, 99.95, 0.05],
+["6a0c3aa5dd321d9daa18c0bd", "PN_GPL_Not_Registered_23052026_8PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-23 14:31", "Sent", 172941, 172854, 87, 128031, 0, 565, 0.44, 74.07, 0.0, 99.95, 0.05],
+["6a0c3b6b7c9a092f85eab506", "PN_Timer_GPL_Registered_LSGvsPBKS__23052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-23 13:01", "Sent", 18999, 18984, 15, 14871, 0, 195, 1.31, 78.33, 0.0, 99.92, 0.08],
+["6a0c3b647c9a092f85eab4fe", "PN_Timer_GPL_NotRegistered_LSGvsPBKS__23052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-23 13:01", "Sent", 173257, 173165, 92, 122226, 0, 682, 0.56, 70.58, 0.0, 99.95, 0.05],
+["6a0c398ee41ba746eb0b59c6", "PN_GPL_Not_Registered_23052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-23 10:31", "Sent", 173282, 173225, 57, 128003, 0, 573, 0.45, 73.89, 0.0, 99.97, 0.03],
+["6a104d4181af1aef7371da12", "PN_GPLSalesSprint_reg_23052026_12am", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-22 18:30", "Sent", 18987, 18973, 14, 15430, 0, 305, 1.98, 81.33, 0.0, 99.93, 0.07],
+["6a0c38a3e5675fd3034b69e6", "PN_GPL_reg_22052026_8pm", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-22 14:30", "Sent", 18922, 18916, 6, 15810, 0, 309, 1.95, 83.58, 0.0, 99.97, 0.03],
+["6a0c2ba4e41ba746eb0b4d33", "PN_GPL_Not_Registered_22052026_8PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-22 14:30", "Sent", 173628, 173561, 67, 129688, 0, 684, 0.53, 74.72, 0.0, 99.96, 0.04],
+["6a1049fcffcb8c4d51efeb9f", "PN_GPLSalesSprint_reg_22052026_7pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-22 13:31", "Sent", 18904, 18898, 6, 15526, 0, 277, 1.78, 82.16, 0.0, 99.97, 0.03],
+["6a0c3854c5be7336b2443741", "PN_Timer_GPL_NotRegistered_SRHvsRCB__22052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-22 13:00", "Sent", 173774, 173708, 66, 124103, 0, 714, 0.58, 71.44, 0.0, 99.96, 0.04],
+["6a0c38477c9a092f85eab26f", "PN_Timer_GPL_Registered_SRHvsRCB__22052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-22 13:00", "Sent", 18873, 18862, 11, 14991, 0, 172, 1.15, 79.48, 0.0, 99.94, 0.06],
+["6a0c2ad55ed5d68535bde491", "PN_GPL_Not_Registered_22052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-22 10:31", "Sent", 173896, 173839, 57, 129632, 0, 680, 0.52, 74.57, 0.0, 99.97, 0.03],
+["6a0c29ea5ed5d68535bde3dd", "PN_GPL_reg_21052026_8pm", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-21 14:31", "Sent", 18835, 18827, 8, 15810, 0, 378, 2.39, 83.98, 0.0, 99.96, 0.04],
+["6a0c258c1508d46020c12cf8", "PN_GPL_Not_Registered_21052026_8PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-21 14:31", "Sent", 174251, 174172, 79, 130970, 0, 530, 0.4, 75.2, 0.0, 99.95, 0.05],
+["6a0c2a2d639295e8b185eb8f", "PN_Timer_GPL_NotRegistered_GTvsCSK__21052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-21 13:01", "Sent", 174429, 174331, 98, 124266, 0, 673, 0.54, 71.28, 0.0, 99.94, 0.06],
+["6a0c2a1f86d5ad5cc1f309c1", "PN_Timer_GPL_Registered_GTvsCSK__21052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-21 13:01", "Sent", 18783, 18772, 11, 14864, 0, 184, 1.24, 79.18, 0.0, 99.94, 0.06],
+["6a0c239c5ed5d68535bddee0", "PN_GPL_Not_Registered_21052026_4PM", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-21 10:31", "Sent", 174418, 174376, 42, 131577, 0, 577, 0.44, 75.46, 0.0, 99.98, 0.02],
+["6a0c22dd783d8055e45c74a2", "PN_GPL_reg_20052026_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 14:30", "Sent", 18653, 18640, 13, 15395, 0, 413, 2.68, 82.59, 0.0, 99.93, 0.07],
+["6a0c02164009ad4a4cad0387", "PN_GPL_Not_Registered_20052026_8PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 14:30", "Sent", 174908, 175895, 0, 131292, 0, 975, 0.74, 74.64, 0.0, 100.56, 0.0],
+["6a0c030a494478ba1a99a1ac", "PN_Timer_GPL_Registered_KKRvsMI__20052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 13:01", "Sent", 18584, 18570, 14, 14726, 0, 220, 1.49, 79.3, 0.0, 99.92, 0.08],
+["6a0c02fc699ed323309c4cf4", "PN_Timer_GPL_NotRegistered_KKRvsMI__20052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 13:01", "Sent", 175127, 175022, 105, 124864, 0, 848, 0.68, 71.34, 0.0, 99.94, 0.06],
+["6a0daaaad8d4d48702077b3b", "Seg2 - Stuck Pipeline_", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 12:35", "Sent", 916, 916, 0, 731, 0, 25, 3.42, 79.8, 0.0, 100.0, 0.0],
+["6a0daa8860f65db0bf0d4180", "Seg3 - Dormant Base_", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 12:35", "Sent", 9, 9, 0, 8, 0, 0, 0.0, 88.89, 0.0, 100.0, 0.0],
+["6a0daa3dddc6c0722ef6774d", "Seg4 - Active Upsellers_", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 12:34", "Sent", 12, 12, 0, 12, 0, 1, 8.33, 100.0, 0.0, 100.0, 0.0],
+["6a0daa07d395c6fcf017db58", "Not in May Campaign_", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 12:33", "Sent", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["6a0da9e1c72a9a697591c17e", "Seg1 - Comeback Pool_", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 12:32", "Sent", 97, 97, 0, 80, 0, 7, 8.75, 82.47, 0.0, 100.0, 0.0],
+["6a0da637ddc6c0722ef6745d", "Seg4 - Active Upsellers_", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 12:16", "Sent", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["6a0c001a4009ad4a4cad0214", "PN_GPL_Not_Registered_20052026_4PM", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 10:31", "Sent", 175153, 185781, 0, 131960, 0, 660, 0.5, 71.03, 0.0, 106.07, 0.0],
+["6a0d593c35cd55c14e68c4d9", "Not in May Campaign", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 06:48", "Sent", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["6a0d5883d07e8067c5abfdbe", "Seg4 - Active Upsellers", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 06:45", "Sent", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["6a0d5711138eef06704482fa", "Seg3 - Dormant Base", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 06:39", "Sent", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["6a0d5592ed7d3d9412ac94e6", "Seg2 - Stuck Pipeline", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 06:32", "Sent", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["6a0d5447bca6eace03e09c39", "Seg1 - Comeback Pool", "PUSH", "Stylized Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-20 06:27", "Sent", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["6a06c2b967d0869555c3c3a2", "PN_GPL_reg_19052026_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-19 14:30", "Sent", 18499, 18495, 4, 15358, 0, 577, 3.76, 83.04, 0.0, 99.98, 0.02],
+["6a06bf889129c5103aed8022", "PN_GPL_Not_Registered_19052026_8PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-19 14:30", "Sent", 175559, 179024, 0, 132056, 0, 632, 0.48, 73.76, 0.0, 101.97, 0.0],
+["6a06c2a441aa1533cdc11388", "PN_Timer_GPL_Registered_RRvsLSG__19052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-19 13:00", "Sent", 18463, 18445, 18, 14737, 0, 261, 1.77, 79.9, 0.0, 99.9, 0.1],
+["6a06c23a057898fe8d06ebf5", "PN_Timer_GPL_NotRegistered_RRvsLSG__19052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-19 13:00", "Sent", 175711, 175604, 107, 126005, 0, 610, 0.48, 71.76, 0.0, 99.94, 0.06],
+["6a06bed37c35f3482156e390", "PN_GPL_Not_Registered_19052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-19 10:30", "Sent", 175712, 175653, 59, 132082, 0, 497, 0.38, 75.19, 0.0, 99.97, 0.03],
+["6a06bd2ccb8887b4980328ed", "PN_GPL_reg_18052026_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-18 14:30", "Sent", 18378, 18370, 8, 15471, 0, 520, 3.36, 84.22, 0.0, 99.96, 0.04],
+["6a06ba34390353c3bdbdf97d", "PN_GPL_Not_Registered_18052026_8PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-18 14:30", "Sent", 176147, 176070, 77, 133822, 0, 573, 0.43, 76.0, 0.0, 99.96, 0.04],
+["6a06bcb17c35f3482156e0e1", "PN_Timer_GPL_Registered_CSKvsSRH__18052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-18 13:01", "Sent", 18325, 18314, 11, 14719, 0, 302, 2.05, 80.37, 0.0, 99.94, 0.06],
+["6a06bc23277eb0a21435dbbe", "PN_Timer_GPL_NotRegistered_CSKvsSRH__18052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-18 13:01", "Sent", 176462, 176381, 81, 126701, 0, 789, 0.62, 71.83, 0.0, 99.95, 0.05],
+["6a06b9dfcb8887b498032612", "PN_GPL_Not_Registered_18052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-18 10:30", "Sent", 176651, 176606, 45, 133846, 0, 934, 0.7, 75.79, 0.0, 99.97, 0.03],
+["6a06b6c03c4e2e83c81aac71", "PN_GPL_reg_17052026_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-17 14:30", "Sent", 18258, 18249, 9, 15269, 0, 532, 3.48, 83.67, 0.0, 99.95, 0.05],
+["6a06b0d433d3a037637fc708", "PN_GPL_Not_Registered_17052026_8PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-17 14:30", "Sent", 176967, 176906, 61, 133652, 0, 652, 0.49, 75.55, 0.0, 99.97, 0.03],
+["6a06b5e97c35f3482156dabc", "PN_Timer_GPL_Registered_PBKSvsRCB_DCvsRR__17052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-17 13:00", "Sent", 18237, 18215, 22, 14593, 0, 235, 1.61, 80.12, 0.0, 99.88, 0.12],
+["6a06b5c3cb8887b498032354", "PN_Timer_GPL_NotRegistered_PBKSvsRCB_DCvsRR__17052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-17 13:00", "Sent", 177099, 177009, 90, 127132, 0, 671, 0.53, 71.82, 0.0, 99.95, 0.05],
+["6a05c8ade9662848e973fa2a", "PN_GPL_Not_Registered_17052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-17 10:30", "Sent", 177117, 177070, 47, 133102, 0, 779, 0.59, 75.17, 0.0, 99.97, 0.03],
+["6a0319a834da97c65c3fbd7b", "PN_GPL_reg_16052026_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-16 14:30", "Sent", 18143, 18139, 4, 15250, 0, 516, 3.38, 84.07, 0.0, 99.98, 0.02],
+["6a0316d743640d6917dbf4cb", "PN_GPL_Not_Registered_16052026_8PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-16 14:30", "Sent", 177435, 178795, 0, 134488, 0, 599, 0.45, 75.22, 0.0, 100.77, 0.0],
+["6a03187e5220d5d029a5d98c", "PN_Timer_GPL_Registered_KKRvsGT__16052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-16 13:00", "Sent", 18119, 18101, 18, 14711, 0, 307, 2.09, 81.27, 0.0, 99.9, 0.1],
+["6a03186f5ec694c132e344f6", "PN_Timer_GPL_NotRegistered_KKRvsGT__16052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-16 13:00", "Sent", 177540, 177453, 87, 128080, 0, 773, 0.6, 72.18, 0.0, 99.95, 0.05],
+["6a0315208ead30b852baae95", "PN_GPL_Not_Registered_16052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-16 10:31", "Sent", 177597, 179572, 0, 134231, 0, 720, 0.54, 74.75, 0.0, 101.11, 0.0],
+["6a031108068dd1d87043680c", "PN_GPL_reg_15052026_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-15 14:30", "Sent", 18045, 18038, 7, 15436, 0, 470, 3.04, 85.57, 0.0, 99.96, 0.04],
+["6a031059fc3383a213f25ee8", "PN_GPL_Not_Registered_15052026_8PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-15 14:30", "Sent", 178021, 177950, 71, 136145, 0, 540, 0.4, 76.51, 0.0, 99.96, 0.04],
+["6a030ebe34da97c65c3fb6d0", "PN_Timer_GPL_Registered_LSGvsCSK__15052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-15 13:00", "Sent", 18022, 18020, 2, 15053, 0, 240, 1.59, 83.53, 0.0, 99.99, 0.01],
+["6a030e51068dd1d870436644", "PN_Timer_GPL_NotRegistered_LSGvsCSK__15052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-15 13:00", "Sent", 178083, 178060, 23, 130795, 0, 609, 0.47, 73.46, 0.0, 99.99, 0.01],
+["6a030cd7bd922f214b99984d", "PN_GPL_Not_Registered_15052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-15 10:30", "Sent", 178186, 178127, 59, 135692, 0, 492, 0.36, 76.18, 0.0, 99.97, 0.03],
+["6a030b501bea8b7d00d7f340", "PN_GPL_reg_14052026_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-14 14:31", "Sent", 17900, 17891, 9, 15368, 0, 463, 3.01, 85.9, 0.0, 99.95, 0.05],
+["6a030a028ead30b852baa5de", "PN_GPL_Not_Registered_14052026_8PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-14 14:31", "Sent", 178462, 178416, 46, 137318, 0, 680, 0.5, 76.97, 0.0, 99.97, 0.03],
+["6a03096d5ec694c132e33bb7", "PN_Timer_GPL_Registered_PBKSvsMI__14052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-14 13:00", "Sent", 17896, 17882, 14, 14753, 0, 211, 1.43, 82.5, 0.0, 99.92, 0.08],
+["6a030900f13d2abc96305117", "PN_Timer_GPL_NotRegistered_PBKSvsMI__14052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-14 13:00", "Sent", 178634, 178547, 87, 130121, 0, 506, 0.39, 72.88, 0.0, 99.95, 0.05],
+["6a03065634e80c7fa6add975", "PN_GPL_Not_Registered_14052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-14 10:30", "Sent", 178606, 178585, 21, 137246, 0, 875, 0.64, 76.85, 0.0, 99.99, 0.01],
+["6a01d2696dbfd2287f746f38", "PN_GPL_reg_13052026_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-13 14:30", "Sent", 17722, 17719, 3, 15279, 0, 457, 2.99, 86.23, 0.0, 99.98, 0.02],
+["6a01cd1ac240570646ab7625", "PN_GPL_Not_Registered_13052026_8PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-13 14:30", "Sent", 179097, 179037, 60, 137864, 0, 916, 0.66, 77.0, 0.0, 99.97, 0.03],
+["6a01caeb3105169e3e24bef4", "PN_Timer_GPL_Registered_RCBvsKKR__13052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-13 13:00", "Sent", 17692, 17682, 10, 14766, 0, 296, 2.0, 83.51, 0.0, 99.94, 0.06],
+["6a01ca54293e4de0b35be50e", "PN_Timer_GPL_NotRegistered_RCBvsKKR__13052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-13 13:00", "Sent", 179224, 179149, 75, 131600, 0, 791, 0.6, 73.46, 0.0, 99.96, 0.04],
+["6a01c901b5a063696bba6640", "PN_GPL_Not_Registered_13052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-13 10:31", "Sent", 179338, 179291, 47, 137462, 0, 585, 0.43, 76.67, 0.0, 99.97, 0.03],
+["69faedd54bc8155a2dba66f1", "PN_GPL_reg_12052026_8pm", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-12 14:30", "Sent", 17619, 17608, 11, 15269, 0, 610, 4.0, 86.72, 0.0, 99.94, 0.06],
+["69faebf44bc8155a2dba64fc", "PN_GPL_Not_Registered_12052026_8PM", "PUSH", "Text Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-12 14:30", "Sent", 180010, 179920, 90, 139219, 0, 650, 0.47, 77.38, 0.0, 99.95, 0.05],
+["69fae0e656f40fafd7c050f6", "PN_Timer_GPL_Registered_GTvsSRH__12052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-12 13:00", "Sent", 17604, 17591, 13, 14842, 0, 300, 2.02, 84.37, 0.0, 99.93, 0.07],
+["69fae0d14bc8155a2dba5815", "PN_Timer_GPL_NotRegistered_GTvsSRH__12052026", "PUSH", "Timer Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-12 13:00", "Sent", 180183, 180064, 119, 133557, 0, 630, 0.47, 74.17, 0.0, 99.93, 0.07],
+["69fae96a1668a13c131d4aca", "PN_GPL_Not_Registered_12052026_4PM", "PUSH", "Image Push", "MoEngage", "gargi.upadhyay@gromo.in", "2026-05-12 10:30", "Sent", 180231, 180197, 34, 139644, 0, 792, 0.57, 77.5, 0.0, 99.98, 0.02],
+["69fadc8e3b596982f028759b", "NEW2_TEST_TEST_Anshul-Email", "EMAIL", "PROMOTIONAL", "SendGrid · Updates", "anshul.mahajan@gromo.in", "2026-05-06 06:15", "Sent", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["69fad5f5a3aa716804b1dfd7", "NEW_TEST_TEST_Anshul-Email", "EMAIL", "PROMOTIONAL", "SendGrid · Updates", "anshul.mahajan@gromo.in", "2026-05-06 05:47", "Sent", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0],
+["69f19c843062229ba1e0cc01", "TEST_TEST_Anshul-Email", "EMAIL", "PROMOTIONAL", "SendGrid · Updates", "anshul.mahajan@gromo.in", "2026-04-29 05:52", "Sent", 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0]
+];
+
+const STATE = { channels: new Set(['ALL']), cts: new Set(['ALL']), search: '', grid: null };
+
+const fmtInt = n => (n == null || isNaN(n)) ? '—' : Number(n).toLocaleString('en-IN');
+const fmtPct = n => (n == null || isNaN(n)) ? '—' : Number(n).toFixed(2) + '%';
+const safeNum = n => (n == null || isNaN(Number(n))) ? 0 : Number(n);
+
+document.getElementById('stamp').textContent = 'snapshot · ' + new Date().toLocaleDateString();
+
+function initFilters() {
+  document.querySelectorAll('#channelChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      const ch = c.dataset.channel;
+      if (ch === 'ALL') STATE.channels = new Set(['ALL']);
+      else {
+        STATE.channels.delete('ALL');
+        if (STATE.channels.has(ch)) STATE.channels.delete(ch);
+        else STATE.channels.add(ch);
+        if (STATE.channels.size === 0) STATE.channels.add('ALL');
+      }
+      document.querySelectorAll('#channelChips .chip').forEach(x => x.classList.toggle('active', STATE.channels.has(x.dataset.channel)));
+      render();
+    });
+  });
+  document.querySelectorAll('#ctChips .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      const ct = c.dataset.ct;
+      if (ct === 'ALL') STATE.cts = new Set(['ALL']);
+      else {
+        STATE.cts.delete('ALL');
+        if (STATE.cts.has(ct)) STATE.cts.delete(ct);
+        else STATE.cts.add(ct);
+        if (STATE.cts.size === 0) STATE.cts.add('ALL');
+      }
+      document.querySelectorAll('#ctChips .chip').forEach(x => x.classList.toggle('active', STATE.cts.has(x.dataset.ct)));
+      render();
+    });
+  });
+  document.getElementById('searchBox').addEventListener('input', e => { STATE.search = e.target.value.trim().toLowerCase(); render(); });
+}
+
+function rowToObj(r) {
+  return {
+    id: r[0], name: r[1], channel: r[2], contentType: r[3], vendor: r[4], creator: r[5],
+    sentTime: r[6], status: r[7], attempted: r[8], sent: r[9], failed: r[10],
+    delivered: r[11], read: r[12], clicks: r[13], ctr: r[14], deliveryRate: r[15],
+    readRate: r[16], sentRate: r[17], failureRate: r[18]
+  };
+}
+
+function filterRows() {
+  return ROWS.map(rowToObj).filter(r => {
+    if (!STATE.channels.has('ALL') && !STATE.channels.has(r.channel)) return false;
+    if (!STATE.cts.has('ALL') && !STATE.cts.has(r.contentType)) return false;
+    if (STATE.search) {
+      const hay = `${r.name} ${r.creator} ${r.contentType} ${r.vendor}`.toLowerCase();
+      if (!hay.includes(STATE.search)) return false;
+    }
+    return true;
+  }).sort((a, b) => (b.sentTime || '').localeCompare(a.sentTime || ''));
+}
+
+function classifyRate(rate, kind) {
+  if (kind === 'ctr') { if (rate >= 2) return 'mtr-good'; if (rate >= 0.8) return 'mtr-mid'; return 'mtr-bad'; }
+  if (kind === 'deliv') { if (rate >= 80) return 'mtr-good'; if (rate >= 50) return 'mtr-mid'; return 'mtr-bad'; }
+  if (kind === 'read') { if (rate >= 50) return 'mtr-good'; if (rate >= 20) return 'mtr-mid'; return 'mtr-bad'; }
+  return '';
+}
+
+function pillFor(ch) {
+  const map = { PUSH: 'pill-push', EMAIL: 'pill-email', SMS: 'pill-sms', RCS: 'pill-rcs' };
+  return `<span class="pill ${map[ch] || ''}">${ch}</span>`;
+}
+
+function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+function renderKPIs(rows) {
+  const sum = k => rows.reduce((a, r) => a + safeNum(r[k]), 0);
+  const avg = k => { const v = rows.filter(r => safeNum(r[k]) > 0); return v.length ? v.reduce((a, r) => a + safeNum(r[k]), 0) / v.length : 0; };
+  document.getElementById('kCount').textContent = rows.length;
+  document.getElementById('kCountSub').textContent = [...new Set(rows.map(r => r.channel))].join(' · ') || '—';
+  document.getElementById('kAttempted').textContent = fmtInt(sum('attempted'));
+  document.getElementById('kSent').textContent = fmtInt(sum('sent'));
+  document.getElementById('kSentSub').textContent = `Avg sent rate ${fmtPct(avg('sentRate'))}`;
+  document.getElementById('kDel').textContent = fmtInt(sum('delivered') + sum('read'));
+  document.getElementById('kDelSub').textContent = `Avg delivery ${fmtPct(avg('deliveryRate'))}`;
+  document.getElementById('kClicks').textContent = fmtInt(sum('clicks'));
+  document.getElementById('kClicksSub').textContent = `Avg CTR ${fmtPct(avg('ctr'))}`;
+  document.getElementById('kFailed').textContent = fmtInt(sum('failed'));
+  document.getElementById('kFailedSub').textContent = `Failure ${fmtPct(avg('failureRate'))}`;
+}
+
+function renderTable(rows) {
+  const host = document.getElementById('tableHost');
+  host.innerHTML = '';
+  if (STATE.grid) { STATE.grid.destroy && STATE.grid.destroy(); STATE.grid = null; }
+  const data = rows.map(r => [r.name, r.channel, r.contentType, r.vendor, r.sentTime, r.attempted, r.sent, r.delivered, r.read, r.failed, r.deliveryRate, r.readRate, r.clicks, r.ctr, r.creator, r.status]);
+  STATE.grid = new gridjs.Grid({
+    columns: [
+      { name: 'Campaign', width: '230px', formatter: (cell, row) => gridjs.html(`<div class="name-cell"><span class="nm">${escapeHtml(cell)}</span><span class="meta">${escapeHtml(row.cells[14].data || '')} · ${escapeHtml(row.cells[15].data || '')}</span></div>`) },
+      { name: 'Channel', width: '85px', formatter: c => gridjs.html(pillFor(c)) },
+      { name: 'Content', width: '110px', formatter: c => gridjs.html(`<span class="tag">${escapeHtml(c)}</span>`) },
+      { name: 'Vendor', width: '120px' },
+      { name: 'Sent at', width: '130px' },
+      { name: 'Attempted', formatter: c => fmtInt(c) },
+      { name: 'Sent', formatter: c => fmtInt(c) },
+      { name: 'Delivered/Impr.', formatter: c => fmtInt(c) },
+      { name: 'Read/Open', formatter: c => fmtInt(c) },
+      { name: 'Failed', formatter: c => fmtInt(c) },
+      { name: 'Deliv. rate', formatter: c => gridjs.html(`<span class="${classifyRate(c,'deliv')}">${fmtPct(c)}</span>`) },
+      { name: 'Read rate', formatter: c => gridjs.html(`<span class="${classifyRate(c,'read')}">${fmtPct(c)}</span>`) },
+      { name: 'Clicks', formatter: c => fmtInt(c) },
+      { name: 'CTR', formatter: c => gridjs.html(`<span class="${classifyRate(c,'ctr')}">${fmtPct(c)}</span>`) },
+      { name: 'Creator', hidden: true },
+      { name: 'Status', hidden: true }
+    ],
+    data, sort: true, search: false, pagination: { limit: 25, summary: true }, resizable: true,
+    style: { table: { 'white-space': 'nowrap' } }
+  });
+  STATE.grid.render(host);
+}
+
+function render() {
+  const rows = filterRows();
+  document.getElementById('subtitle').innerHTML = `Showing <b>${rows.length}</b> of <b>${ROWS.length}</b> campaigns sent between <b>2026-04-11</b> and <b>2026-06-10</b>. This is a static snapshot \u2014 ask Claude to <i>"refresh the web view"</i> to regenerate with current data.`;
+  renderKPIs(rows); renderTable(rows);
+}
+
+initFilters();
+render();
+</script>
+</body>
+</html>
